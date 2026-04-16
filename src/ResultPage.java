@@ -144,8 +144,7 @@ public class ResultPage extends JPanel {
         t.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
         card.add(t, BorderLayout.NORTH);
 
-        JPanel grid = new JPanel(new GridLayout(m.length, m[0].length,
-                Theme.GAP, Theme.GAP));
+        JPanel grid = new JPanel(new Theme.FixedGridLayout(m[0].length, Theme.GAP));
         grid.setOpaque(false);
         for (int[] r : m)
             for (int v : r) {
@@ -169,8 +168,7 @@ public class ResultPage extends JPanel {
         t.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
         card.add(t, BorderLayout.NORTH);
 
-        JPanel grid = new JPanel(new GridLayout(m.length, m[0].length,
-                Theme.GAP, Theme.GAP));
+        JPanel grid = new JPanel(new Theme.FixedGridLayout(m[0].length, Theme.GAP));
         grid.setOpaque(false);
         for (int[] r : m)
             for (int v : r) {

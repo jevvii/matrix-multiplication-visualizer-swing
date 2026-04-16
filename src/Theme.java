@@ -10,7 +10,7 @@ public final class Theme {
 
     private Theme() {}
 
-    // ── Gradient palette (Gemini blue → purple → pink) ──
+    // ── Gradient palette (Gemini blue -> purple -> pink) ──
     public static final Color GRAD_BLUE   = new Color(0x42, 0x85, 0xF4);
     public static final Color GRAD_PURPLE = new Color(0x9B, 0x72, 0xCB);
     public static final Color GRAD_PINK   = new Color(0xD9, 0x65, 0x70);
@@ -225,20 +225,30 @@ public final class Theme {
         return surfaceCard(new BorderLayout());
     }
 
-    /** Operator circle (×, =) with gradient fill. */
+    /** Operator circle (x, =) with gradient fill. */
     public static JPanel operatorCircle(String text, Color start, Color end) {
-        JPanel c = new JPanel() {
+        JPanel c = new JPanel(null) {
             @Override protected void paintComponent(Graphics g) {
-                paintGradRoundRect(g, 0, 0, getWidth(), getHeight(), 28,
-                        start, end);
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setPaint(new GradientPaint(0, 0, start,
+                        getWidth(), getHeight(), end));
+                g2.fillOval(0, 0, getWidth() - 1, getHeight() - 1);
+                g2.dispose();
                 super.paintComponent(g);
             }
+            @Override public Dimension getPreferredSize() { return new Dimension(56, 56); }
+            @Override public Dimension getMinimumSize() { return getPreferredSize(); }
+            @Override public Dimension getMaximumSize() { return getPreferredSize(); }
         };
         c.setOpaque(false);
-        c.setPreferredSize(new Dimension(56, 56));
         JLabel l = new JLabel(text);
         l.setFont(new Font(FONT_FAMILY, Font.BOLD, 24));
         l.setForeground(TEXT);
+        l.setHorizontalAlignment(SwingConstants.CENTER);
+        l.setVerticalAlignment(SwingConstants.CENTER);
+        l.setBounds(0, 0, 56, 56);
         c.add(l);
         return c;
     }
@@ -258,7 +268,16 @@ public final class Theme {
             setForeground(TEXT);
             setCaretColor(GRAD_BLUE);
             setMargin(new Insets(0, CELL_PAD_H, 0, CELL_PAD_H));
-            setPreferredSize(new Dimension(CELL_SIZE, CELL_SIZE));
+        }
+
+        @Override public Dimension getPreferredSize() {
+            return new Dimension(CELL_SIZE, CELL_SIZE);
+        }
+        @Override public Dimension getMinimumSize() {
+            return getPreferredSize();
+        }
+        @Override public Dimension getMaximumSize() {
+            return getPreferredSize();
         }
 
         @Override protected void paintComponent(Graphics g) {
@@ -299,7 +318,16 @@ public final class Theme {
             setOpaque(false);
             setFont(FONT_CELL);
             setForeground(TEXT);
-            setPreferredSize(new Dimension(CELL_SIZE, CELL_SIZE));
+        }
+
+        @Override public Dimension getPreferredSize() {
+            return new Dimension(CELL_SIZE, CELL_SIZE);
+        }
+        @Override public Dimension getMinimumSize() {
+            return getPreferredSize();
+        }
+        @Override public Dimension getMaximumSize() {
+            return getPreferredSize();
         }
 
         @Override protected void paintComponent(Graphics g) {
@@ -327,5 +355,60 @@ public final class Theme {
         @Override public void setBackground(Color bg) { this.cellBg = bg; repaint(); }
         @Override public Color getBackground()        { return cellBg; }
         public void setCellBorder(Color c)             { this.cellBord = c; repaint(); }
+    }
+
+    // ── Layout ──
+
+    /** Layout that keeps cells at fixed CELL_SIZE x CELL_SIZE, centred. */
+    public static class FixedGridLayout implements LayoutManager2 {
+        private final int cols;
+        private final int gap;
+
+        public FixedGridLayout(int cols, int gap) {
+            this.cols = Math.max(1, cols);
+            this.gap  = gap;
+        }
+
+        private int rows(int n) { return (n + cols - 1) / cols; }
+
+        @Override public Dimension preferredLayoutSize(Container parent) {
+            int n = parent.getComponentCount();
+            int r = rows(n);
+            return new Dimension(
+                    cols * CELL_SIZE + (cols - 1) * gap,
+                    r    * CELL_SIZE + (r - 1)     * gap);
+        }
+
+        @Override public Dimension minimumLayoutSize(Container parent) {
+            return preferredLayoutSize(parent);
+        }
+
+        @Override public Dimension maximumLayoutSize(Container target) {
+            return preferredLayoutSize(target);
+        }
+
+        @Override public void layoutContainer(Container parent) {
+            int n = parent.getComponentCount();
+            int r = rows(n);
+            int totalW = cols * CELL_SIZE + (cols - 1) * gap;
+            int totalH = r    * CELL_SIZE + (r - 1)     * gap;
+            int startX = Math.max(0, (parent.getWidth()  - totalW) / 2);
+            int startY = Math.max(0, (parent.getHeight() - totalH) / 2);
+            for (int i = 0; i < n; i++) {
+                int row = i / cols;
+                int col = i % cols;
+                parent.getComponent(i).setBounds(
+                        startX + col * (CELL_SIZE + gap),
+                        startY + row * (CELL_SIZE + gap),
+                        CELL_SIZE, CELL_SIZE);
+            }
+        }
+
+        @Override public void addLayoutComponent(Component comp, Object constraints) {}
+        @Override public void addLayoutComponent(String name, Component comp) {}
+        @Override public void removeLayoutComponent(Component comp) {}
+        @Override public float getLayoutAlignmentX(Container target) { return 0.5f; }
+        @Override public float getLayoutAlignmentY(Container target) { return 0.5f; }
+        @Override public void invalidateLayout(Container target) {}
     }
 }

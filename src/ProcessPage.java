@@ -229,7 +229,7 @@ public class ProcessPage extends JPanel {
         // Result matrix
         JPanel resultCard = surfaceCardWithTitle("Result Matrix");
         int rRows = resultMatrix.length, rCols = resultMatrix[0].length;
-        resultGrid = new JPanel(new GridLayout(rRows, rCols, Theme.GAP, Theme.GAP));
+        resultGrid = new JPanel(new Theme.FixedGridLayout(rCols, Theme.GAP));
         resultGrid.setOpaque(false);
         resultCells = new Theme.RoundCellLabel[rRows][rCols];
         for (int r = 0; r < rRows; r++) {

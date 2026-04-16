@@ -4,7 +4,6 @@ import java.awt.event.*;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.Collections;
-import java.awt.geom.RoundRectangle2D;
 
 /**
  * Editable, highlightable matrix grid with rounded cells and
@@ -12,7 +11,6 @@ import java.awt.geom.RoundRectangle2D;
  */
 public class MatrixGridPanel extends JPanel {
 
-    // --- props ---
     private String title;
     private int[][] matrix;
     private Consumer<int[][]> onChange;
@@ -24,11 +22,9 @@ public class MatrixGridPanel extends JPanel {
     private boolean showTitle = true;
     private boolean isEditable = true;
 
-    // internal grid of rounded text fields
     private Theme.RoundCellField[][] fields;
     private JPanel gridPanel;
 
-    // drag-pill state
     private boolean draggingRow = false;
     private boolean draggingCol = false;
     private int dragStartY, dragStartX, dragStartRows, dragStartCols;
@@ -41,8 +37,6 @@ public class MatrixGridPanel extends JPanel {
         setLayout(new BorderLayout());
     }
 
-    // --- configuration (call before rebuild) ---
-
     public MatrixGridPanel title(String t) { this.title = t; return this; }
     public MatrixGridPanel matrix(int[][] m) { this.matrix = MatrixContext.deepCopy(m); return this; }
     public MatrixGridPanel onChange(Consumer<int[][]> c) { this.onChange = c; return this; }
@@ -54,9 +48,6 @@ public class MatrixGridPanel extends JPanel {
     public MatrixGridPanel showTitle(boolean v) { this.showTitle = v; return this; }
     public MatrixGridPanel isEditable(boolean v) { this.isEditable = v; return this; }
 
-    /**
-     * Rebuilds the entire panel from current props.
-     */
     public void rebuild() {
         removeAll();
 
@@ -66,7 +57,6 @@ public class MatrixGridPanel extends JPanel {
         JPanel wrapper = new JPanel(new BorderLayout());
         wrapper.setOpaque(false);
 
-        // title
         if (showTitle && title != null && !title.isEmpty()) {
             JLabel titleLabel = new JLabel(title, SwingConstants.CENTER);
             titleLabel.setFont(Theme.FONT_HEADING);
@@ -75,8 +65,7 @@ public class MatrixGridPanel extends JPanel {
             wrapper.add(titleLabel, BorderLayout.NORTH);
         }
 
-        // grid container (centre)
-        gridPanel = new JPanel(new GridLayout(rows, cols, Theme.GAP, Theme.GAP));
+        gridPanel = new JPanel(new Theme.FixedGridLayout(cols, Theme.GAP));
         gridPanel.setOpaque(false);
         fields = new Theme.RoundCellField[rows][cols];
 
@@ -99,30 +88,41 @@ public class MatrixGridPanel extends JPanel {
             }
         }
 
-        // outer panel to hold grid + drag handles
-        JPanel centrePanel = new JPanel(new BorderLayout());
-        centrePanel.setOpaque(false);
-        centrePanel.add(gridPanel, BorderLayout.CENTER);
+        // Compute exact pixel sizes for the grid
+        int gridPixW = cols * Theme.CELL_SIZE + (cols - 1) * Theme.GAP;
+        int gridPixH = rows * Theme.CELL_SIZE + (rows - 1) * Theme.GAP;
+        int handleW = canResize ? 14 : 0;
+        int handleH = canResize ? 16 : 0;
+        int totalW = gridPixW + handleW;
+        int totalH = gridPixH + handleH;
 
-        // drag handles
+        // Use null layout so every piece sits exactly where we put it
+        JPanel centre = new JPanel(null);
+        centre.setOpaque(false);
+        centre.setPreferredSize(new Dimension(totalW, totalH));
+        centre.setMinimumSize(new Dimension(totalW, totalH));
+        centre.setMaximumSize(new Dimension(totalW, totalH));
+
+        gridPanel.setBounds(0, 0, gridPixW, gridPixH);
+        centre.add(gridPanel);
+
         if (canResize && onResize != null) {
-            // column resize (right edge)
+            // Column handle — flush right of grid
             JPanel colHandle = new JPanel() {
                 @Override protected void paintComponent(Graphics g) {
                     super.paintComponent(g);
                     Graphics2D g2 = (Graphics2D) g.create();
                     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                             RenderingHints.VALUE_ANTIALIAS_ON);
-                    g2.setPaint(new GradientPaint(0, getHeight() / 2 - 32,
-                            Theme.GRAD_BLUE, 0, getHeight() / 2 + 32,
+                    g2.setPaint(new GradientPaint(0, getHeight() / 2 - 28,
+                            Theme.GRAD_BLUE, 0, getHeight() / 2 + 28,
                             Theme.GRAD_PURPLE));
-                    g2.fillRoundRect(getWidth() / 2 - 8, getHeight() / 2 - 32,
-                            16, 64, 16, 16);
+                    g2.fillRoundRect(2, getHeight() / 2 - 28, 10, 56, 10, 10);
                     g2.dispose();
                 }
             };
             colHandle.setOpaque(false);
-            colHandle.setPreferredSize(new Dimension(24, 0));
+            colHandle.setBounds(gridPixW, 0, handleW, gridPixH);
             colHandle.setCursor(Cursor.getPredefinedCursor(Cursor.E_RESIZE_CURSOR));
             colHandle.addMouseListener(new MouseAdapter() {
                 @Override public void mousePressed(MouseEvent e) {
@@ -141,25 +141,24 @@ public class MatrixGridPanel extends JPanel {
                     if (newCols != matrix[0].length) onResize.accept(matrix.length, newCols);
                 }
             });
-            centrePanel.add(colHandle, BorderLayout.EAST);
+            centre.add(colHandle);
 
-            // row resize (bottom edge)
+            // Row handle — flush below grid, same width as grid
             JPanel rowHandle = new JPanel() {
                 @Override protected void paintComponent(Graphics g) {
                     super.paintComponent(g);
                     Graphics2D g2 = (Graphics2D) g.create();
                     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                             RenderingHints.VALUE_ANTIALIAS_ON);
-                    g2.setPaint(new GradientPaint(getWidth() / 2 - 32, 0,
-                            Theme.GRAD_BLUE, getWidth() / 2 + 32, 0,
+                    g2.setPaint(new GradientPaint(gridPixW / 2 - 28, 0,
+                            Theme.GRAD_BLUE, gridPixW / 2 + 28, 0,
                             Theme.GRAD_PURPLE));
-                    g2.fillRoundRect(getWidth() / 2 - 32, getHeight() / 2 - 8,
-                            64, 16, 16, 16);
+                    g2.fillRoundRect(gridPixW / 2 - 28, 2, 56, 12, 12, 12);
                     g2.dispose();
                 }
             };
             rowHandle.setOpaque(false);
-            rowHandle.setPreferredSize(new Dimension(0, 24));
+            rowHandle.setBounds(0, gridPixH, gridPixW, handleH);
             rowHandle.setCursor(Cursor.getPredefinedCursor(Cursor.S_RESIZE_CURSOR));
             rowHandle.addMouseListener(new MouseAdapter() {
                 @Override public void mousePressed(MouseEvent e) {
@@ -178,10 +177,10 @@ public class MatrixGridPanel extends JPanel {
                     if (newRows != matrix.length) onResize.accept(newRows, matrix[0].length);
                 }
             });
-            centrePanel.add(rowHandle, BorderLayout.SOUTH);
+            centre.add(rowHandle);
         }
 
-        wrapper.add(centrePanel, BorderLayout.CENTER);
+        wrapper.add(centre, BorderLayout.CENTER);
         add(wrapper, BorderLayout.CENTER);
 
         revalidate();
@@ -214,7 +213,6 @@ public class MatrixGridPanel extends JPanel {
         }
     }
 
-    /** Call after updating highlightedCells to refresh cell colours. */
     public void refreshHighlights() {
         if (fields == null) return;
         for (int r = 0; r < fields.length; r++)
