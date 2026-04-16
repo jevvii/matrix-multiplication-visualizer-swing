@@ -72,6 +72,7 @@ public class ProcessPage extends JPanel {
     public void stop() {
         isAutoPlaying = false;
         stopAutoPlay();
+        updatePlayBtn();
     }
 
     public void resumeAutoPlay() {
