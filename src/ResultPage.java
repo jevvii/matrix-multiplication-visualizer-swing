@@ -69,7 +69,7 @@ public class ResultPage extends JPanel {
         content.add(title);
 
         JLabel subtitle = new JLabel("Here's the result of your matrix multiplication");
-        subtitle.setFont(Theme.FONT_SUBTITLE);
+        subtitle.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 18));
         subtitle.setForeground(new Color(0x1B, 0x2A, 0x4A));
         subtitle.setAlignmentX(CENTER_ALIGNMENT);
         content.add(subtitle);
@@ -117,7 +117,7 @@ public class ResultPage extends JPanel {
                 "Matrix dimensions: (%d \u00D7 %d) \u00D7 (%d \u00D7 %d) = (%d \u00D7 %d)",
                 a.length, a[0].length, b.length, b[0].length,
                 result.length, result[0].length));
-        dims.setFont(Theme.FONT_SMALL);
+        dims.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 14));
         dims.setForeground(new Color(0x1B, 0x2A, 0x4A));
         dims.setAlignmentX(CENTER_ALIGNMENT);
         content.add(dims);
@@ -161,7 +161,7 @@ public class ResultPage extends JPanel {
         JPanel card = new JPanel(new BorderLayout());
         card.setOpaque(false);
         JLabel t = new JLabel(label, SwingConstants.CENTER);
-        t.setFont(Theme.FONT_SMALL);
+        t.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 15));
         t.setForeground(new Color(0x1B, 0x2A, 0x4A));
         t.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
         card.add(t, BorderLayout.NORTH);
@@ -185,7 +185,7 @@ public class ResultPage extends JPanel {
         JPanel card = new JPanel(new BorderLayout());
         card.setOpaque(false);
         JLabel t = new JLabel(label, SwingConstants.CENTER);
-        t.setFont(Theme.FONT_SMALL);
+        t.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 15));
         t.setForeground(new Color(0x1B, 0x2A, 0x4A));
         t.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
         card.add(t, BorderLayout.NORTH);
