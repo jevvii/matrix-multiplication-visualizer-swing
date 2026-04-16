@@ -15,6 +15,12 @@ public class LandingPage extends JPanel {
     private MatrixGridPanel gridA;
     private MatrixGridPanel gridB;
 
+    // Exposed for tutorial spotlighting
+    private JLabel titleLabel;
+    private JPanel mulWrap;
+    private JButton calcBtn;
+    private JLabel helpLabel;
+
     public LandingPage(MatrixContext ctx, Runnable onNavigateToProcess) {
         this.ctx = ctx;
         this.onNavigateToProcess = onNavigateToProcess;
@@ -32,6 +38,14 @@ public class LandingPage extends JPanel {
         buildUI();
     }
 
+    // ── Component accessors for tutorial ──
+    public JLabel getTitleLabel()   { return titleLabel; }
+    public MatrixGridPanel getGridA() { return gridA; }
+    public MatrixGridPanel getGridB() { return gridB; }
+    public JPanel getMulSign()       { return mulWrap; }
+    public JButton getCalcButton()   { return calcBtn; }
+    public JLabel getHelpText()      { return helpLabel; }
+
     private void buildUI() {
         removeAll();
 
@@ -41,12 +55,12 @@ public class LandingPage extends JPanel {
         content.setOpaque(false);
 
         // Title
-        JLabel title = new JLabel("Matrix Multiplication Visualizer");
-        title.setFont(Theme.FONT_TITLE);
-        title.setForeground(Theme.TEXT);
-        title.setAlignmentX(CENTER_ALIGNMENT);
-        title.setBorder(BorderFactory.createEmptyBorder(40, 0, 0, 0));
-        content.add(title);
+        titleLabel = new JLabel("Matrix Multiplication Visualizer");
+        titleLabel.setFont(Theme.FONT_TITLE);
+        titleLabel.setForeground(Theme.TEXT);
+        titleLabel.setAlignmentX(CENTER_ALIGNMENT);
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(40, 0, 0, 0));
+        content.add(titleLabel);
 
         content.add(Box.createVerticalStrut(48));
 
@@ -65,7 +79,7 @@ public class LandingPage extends JPanel {
         content.add(Box.createVerticalStrut(32));
 
         // Multiplication sign — gradient circle
-        JPanel mulWrap = new JPanel();
+        mulWrap = new JPanel();
         mulWrap.setOpaque(false);
         mulWrap.setAlignmentX(CENTER_ALIGNMENT);
         mulWrap.add(Theme.operatorCircle("\u00D7", Theme.GRAD_BLUE, Theme.GRAD_PURPLE));
@@ -88,7 +102,7 @@ public class LandingPage extends JPanel {
         content.add(Box.createVerticalStrut(40));
 
         // Calculate button — gradient CTA
-        JButton calcBtn = Theme.primaryButton("Calculate Multiplication");
+        calcBtn = Theme.primaryButton("Calculate Multiplication");
         calcBtn.setAlignmentX(CENTER_ALIGNMENT);
         calcBtn.addActionListener(e -> onNavigateToProcess.run());
         content.add(calcBtn);
@@ -96,13 +110,13 @@ public class LandingPage extends JPanel {
         content.add(Box.createVerticalStrut(24));
 
         // Help text
-        JLabel help = new JLabel("<html><div style='text-align:center;color:#a0b0d0;'>"
+        helpLabel = new JLabel("<html><div style='text-align:center;color:#a0b0d0;'>"
                 + "Drag the translucent pills on the edges of each matrix to resize them. "
                 + "Matrix dimensions will auto-adjust to ensure valid multiplication."
                 + "</div></html>");
-        help.setFont(Theme.FONT_SMALL);
-        help.setAlignmentX(CENTER_ALIGNMENT);
-        content.add(help);
+        helpLabel.setFont(Theme.FONT_SMALL);
+        helpLabel.setAlignmentX(CENTER_ALIGNMENT);
+        content.add(helpLabel);
 
         content.add(Box.createVerticalStrut(24));
 
