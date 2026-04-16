@@ -74,8 +74,8 @@ public class MatrixMultiplicationApp extends JFrame {
         glass.addComponentListener(new ComponentAdapter() {
             @Override public void componentResized(ComponentEvent e) {
                 int bx = glass.getWidth() - 56;
-                landingHintBtn.setBounds(bx, 10, 44, 36);
-                processHintBtn.setBounds(bx, 10, 44, 36);
+                landingHintBtn.setBounds(bx, 10, 36, 36);
+                processHintBtn.setBounds(bx, 10, 36, 36);
             }
         });
 
@@ -84,8 +84,28 @@ public class MatrixMultiplicationApp extends JFrame {
     }
 
     private JButton createHintButton() {
-        JButton btn = new JButton("?");
-        btn.setFont(Theme.FONT_BTN.deriveFont(Font.BOLD, 16));
+        JButton btn = new JButton("?") {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+                // Draw circle background
+                g2.setColor(new Color(0x3A, 0x3A, 0x5C, 180));
+                g2.fillOval(2, 2, getWidth() - 5, getHeight() - 5);
+                // Draw circle border
+                g2.setColor(new Color(0x60, 0x70, 0x90));
+                g2.setStroke(new BasicStroke(1.5f));
+                g2.drawOval(2, 2, getWidth() - 5, getHeight() - 5);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+            @Override public boolean contains(int x, int y) {
+                // Circular hit test
+                int cx = getWidth() / 2, cy = getHeight() / 2, r = (Math.min(getWidth(), getHeight()) - 5) / 2;
+                return (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
+            }
+        };
+        btn.setFont(Theme.FONT_BTN.deriveFont(Font.BOLD, 14));
         btn.setForeground(Theme.TEXT);
         btn.setContentAreaFilled(false);
         btn.setBorderPainted(false);
@@ -94,7 +114,7 @@ public class MatrixMultiplicationApp extends JFrame {
         btn.setToolTipText("Show tutorial guide");
         btn.setOpaque(false);
         btn.setMargin(new Insets(0, 0, 0, 0));
-        btn.setBounds(0, 0, 44, 36);
+        btn.setBounds(0, 0, 36, 36);
         btn.addActionListener(e -> onHintClicked());
         return btn;
     }
