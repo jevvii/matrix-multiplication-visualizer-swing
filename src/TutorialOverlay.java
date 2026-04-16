@@ -12,11 +12,16 @@ import java.util.prefs.Preferences;
 public class TutorialOverlay extends JPanel {
 
     private static final String PREF_KEY = "tutorialDone";
+    private static final String PREF_PROCESS_KEY = "tutorialProcessDone";
     private static final Preferences PREFS = Preferences.userNodeForPackage(TutorialOverlay.class);
 
     public static boolean hasVisited()    { return PREFS.getBoolean(PREF_KEY, false); }
     public static void markVisited()      { PREFS.putBoolean(PREF_KEY, true); }
     public static void resetVisited()     { PREFS.putBoolean(PREF_KEY, false); }
+
+    public static boolean hasVisitedProcess()    { return PREFS.getBoolean(PREF_PROCESS_KEY, false); }
+    public static void markVisitedProcess()      { PREFS.putBoolean(PREF_PROCESS_KEY, true); }
+    public static void resetVisitedProcess()     { PREFS.putBoolean(PREF_PROCESS_KEY, false); }
 
     static class Spot {
         final String title, body;
@@ -38,6 +43,7 @@ public class TutorialOverlay extends JPanel {
     private PopupPosition tipPos;
     private Rectangle backBtnRect, nextBtnRect, skipBtnRect;
     private Runnable onDone;
+    private boolean isProcessTutorial = false;
 
     public TutorialOverlay(JRootPane rootPane) {
         this.rootPane = rootPane;
@@ -53,6 +59,7 @@ public class TutorialOverlay extends JPanel {
     public void setOnDone(Runnable r)      { this.onDone = r; }
     public void clearSpots()               { spots.clear(); current = 0; }
     public boolean isShowing()              { return getParent() != null; }
+    public void setProcessTutorial(boolean v) { this.isProcessTutorial = v; }
 
     public void addSpot(Component c, String title, String body) {
         addSpot(c, title, body, PopupPosition.ABOVE);
@@ -139,6 +146,7 @@ public class TutorialOverlay extends JPanel {
             p.repaint();
         }
         markVisited();
+        if (isProcessTutorial) markVisitedProcess();
         if (onDone != null) onDone.run();
     }
 

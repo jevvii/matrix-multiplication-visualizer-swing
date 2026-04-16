@@ -21,7 +21,8 @@ public class MatrixMultiplicationApp extends JFrame {
     private ResultPage resultPage;
     private TutorialOverlay tutorial;
 
-    private JButton hintBtn;
+    private JButton landingHintBtn;
+    private JButton processHintBtn;
 
     public MatrixMultiplicationApp() {
         super("Matrix Multiplication Visualizer");
@@ -40,41 +41,40 @@ public class MatrixMultiplicationApp extends JFrame {
         cardPanel.add(resultPage, RESULT);
 
         setContentPane(cardPanel);
-        show(LANDING);
+        installGlassPane();
 
-        installHintButton();
+        show(LANDING);
 
         if (!TutorialOverlay.hasVisited()) {
             SwingUtilities.invokeLater(this::showLandingTutorial);
         }
     }
 
-    // ── Hint button ──
-    private void installHintButton() {
+    // ── Shared glass pane with hint button ──
+    private void installGlassPane() {
         JPanel glass = new JPanel(null) {
             @Override public boolean contains(int x, int y) {
-                return hintBtn != null && hintBtn.getBounds().contains(x, y);
+                // Only claim the hint button area so cursor events pass through
+                JButton btn = getCurrentHintBtn();
+                return btn != null && btn.isVisible() && btn.getBounds().contains(x, y);
             }
         };
         glass.setOpaque(false);
 
-        hintBtn = new JButton("?");
-        hintBtn.setFont(Theme.FONT_BTN.deriveFont(Font.BOLD, 16));
-        hintBtn.setForeground(Theme.TEXT);
-        hintBtn.setContentAreaFilled(false);
-        hintBtn.setBorderPainted(false);
-        hintBtn.setFocusPainted(false);
-        hintBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        hintBtn.setToolTipText("Show tutorial guide");
-        hintBtn.setOpaque(false);
-        hintBtn.setMargin(new Insets(0, 0, 0, 0));
-        hintBtn.setBounds(0, 0, 44, 36);
-        hintBtn.addActionListener(e -> onHintClicked());
+        // Landing hint button
+        landingHintBtn = createHintButton();
+        glass.add(landingHintBtn);
 
-        glass.add(hintBtn);
+        // Process hint button
+        processHintBtn = createHintButton();
+        processHintBtn.setVisible(false);
+        glass.add(processHintBtn);
+
         glass.addComponentListener(new ComponentAdapter() {
             @Override public void componentResized(ComponentEvent e) {
-                hintBtn.setBounds(glass.getWidth() - 56, 10, 44, 36);
+                int bx = glass.getWidth() - 56;
+                landingHintBtn.setBounds(bx, 10, 44, 36);
+                processHintBtn.setBounds(bx, 10, 44, 36);
             }
         });
 
@@ -82,15 +82,41 @@ public class MatrixMultiplicationApp extends JFrame {
         glass.setVisible(true);
     }
 
+    private JButton createHintButton() {
+        JButton btn = new JButton("?");
+        btn.setFont(Theme.FONT_BTN.deriveFont(Font.BOLD, 16));
+        btn.setForeground(Theme.TEXT);
+        btn.setContentAreaFilled(false);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setToolTipText("Show tutorial guide");
+        btn.setOpaque(false);
+        btn.setMargin(new Insets(0, 0, 0, 0));
+        btn.setBounds(0, 0, 44, 36);
+        btn.addActionListener(e -> onHintClicked());
+        return btn;
+    }
+
+    private JButton getCurrentHintBtn() {
+        if (processPage != null && processPage.isVisible()) return processHintBtn;
+        return landingHintBtn;
+    }
+
+    // ── Hint click ──
     private void onHintClicked() {
         if (tutorial != null && tutorial.isShowing()) {
             tutorial.forceRemove();
             tutorial = null;
         }
-        showLandingTutorial();
+        if (processPage.isVisible()) {
+            showProcessTutorial();
+        } else {
+            showLandingTutorial();
+        }
     }
 
-    // ── Tutorial ──
+    // ── Landing tutorial ──
     private void showLandingTutorial() {
         tutorial = new TutorialOverlay(getRootPane());
         tutorial.setOnDone(() -> tutorial = null);
@@ -128,14 +154,60 @@ public class MatrixMultiplicationApp extends JFrame {
         tutorial.showTutorial();
     }
 
+    // ── Process tutorial ──
+    private void showProcessTutorial() {
+        // Always pause autoplay while tutorial is active
+        processPage.stop();
+
+        tutorial = new TutorialOverlay(getRootPane());
+        tutorial.setProcessTutorial(true);
+        // Do NOT resume autoplay after — user must press Play themselves
+        tutorial.setOnDone(() -> tutorial = null);
+
+        tutorial.addSpot(processPage.getHeaderTitle(),
+                "Process Page",
+                "This is where the multiplication\nhappens step by step!",
+                TutorialOverlay.PopupPosition.BELOW);
+
+        tutorial.addSpot(processPage.getGridA(),
+                "Matrix A",
+                "Watch as each row is multiplied\nwith columns of Matrix B.",
+                TutorialOverlay.PopupPosition.BELOW);
+
+        tutorial.addSpot(processPage.getGridB(),
+                "Matrix B",
+                "Each step highlights the cell\nbeing multiplied from Matrix B.",
+                TutorialOverlay.PopupPosition.ABOVE);
+
+        tutorial.addSpot(processPage.getCardViz(),
+                "Visualization",
+                "The equation and running sum\nare shown here for each step.",
+                TutorialOverlay.PopupPosition.ABOVE);
+
+        tutorial.addSpot(processPage.getControls(),
+                "Playback Controls",
+                "Use Previous/Next to step manually,\nor Play/Pause to auto-advance.",
+                TutorialOverlay.PopupPosition.ABOVE);
+
+        tutorial.showTutorial();
+    }
+
     // ── page switching ──
     private void show(String page) {
+        // Toggle hint button visibility
+        landingHintBtn.setVisible(LANDING.equals(page));
+        processHintBtn.setVisible(PROCESS.equals(page));
+
         switch (page) {
             case LANDING:
                 landingPage.refresh();
                 break;
             case PROCESS:
                 processPage.start(true);
+                // First-visit process tutorial
+                if (!TutorialOverlay.hasVisitedProcess()) {
+                    SwingUtilities.invokeLater(this::showProcessTutorial);
+                }
                 break;
             case RESULT:
                 resultPage.showResult();
