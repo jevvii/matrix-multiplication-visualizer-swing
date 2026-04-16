@@ -21,7 +21,6 @@ public class MatrixMultiplicationApp extends JFrame {
     private ResultPage resultPage;
     private TutorialOverlay tutorial;
 
-    // Hint button lives in the glass pane overlay (top-right corner)
     private JButton hintBtn;
 
     public MatrixMultiplicationApp() {
@@ -43,10 +42,8 @@ public class MatrixMultiplicationApp extends JFrame {
         setContentPane(cardPanel);
         show(LANDING);
 
-        // Hint button — always visible top-right
         installHintButton();
 
-        // First-visit tutorial
         if (!TutorialOverlay.hasVisited()) {
             SwingUtilities.invokeLater(this::showLandingTutorial);
         }
@@ -65,13 +62,13 @@ public class MatrixMultiplicationApp extends JFrame {
         hintBtn.setFocusPainted(false);
         hintBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         hintBtn.setToolTipText("Show tutorial guide");
-        hintBtn.setBounds(0, 0, 36, 36);   // will be repositioned
-        hintBtn.addActionListener(e -> showCurrentTutorial());
+        hintBtn.setBounds(0, 0, 36, 36);
+        hintBtn.addActionListener(e -> onHintClicked());
 
         glass.add(hintBtn);
         glass.addComponentListener(new ComponentAdapter() {
             @Override public void componentResized(ComponentEvent e) {
-                hintBtn.setBounds(glass.getWidth() - 48, 8, 36, 36);
+                hintBtn.setBounds(glass.getWidth() - 48, 10, 36, 36);
             }
         });
 
@@ -79,17 +76,15 @@ public class MatrixMultiplicationApp extends JFrame {
         glass.setVisible(true);
     }
 
-    // ── Tutorial dispatch ──
-    private void showCurrentTutorial() {
-        // Determine which page is currently showing and build appropriate tutorial
-        Component visible = null;
-        for (Component c : cardPanel.getComponents()) {
-            if (c.isVisible()) { visible = c; break; }
+    private void onHintClicked() {
+        if (tutorial != null && tutorial.isShowing()) {
+            tutorial.forceRemove();
+            tutorial = null;
         }
-        if (visible == processPage) showProcessTutorial();
-        else showLandingTutorial();
+        showLandingTutorial();
     }
 
+    // ── Tutorial ──
     private void showLandingTutorial() {
         tutorial = new TutorialOverlay(getRootPane());
         tutorial.setOnDone(() -> tutorial = null);
@@ -102,7 +97,7 @@ public class MatrixMultiplicationApp extends JFrame {
         tutorial.addSpot(landingPage.getGridA(),
                 "Matrix A",
                 "Click cells to edit values.\nDrag the right pill to add columns,\nbottom pill to add rows.",
-                TutorialOverlay.PopupPosition.ABOVE);
+                TutorialOverlay.PopupPosition.BELOW);
 
         tutorial.addSpot(landingPage.getMulSign(),
                 "Multiplication",
@@ -122,45 +117,6 @@ public class MatrixMultiplicationApp extends JFrame {
         tutorial.addSpot(landingPage.getHelpText(),
                 "Need Help?",
                 "This hint bar reminds you how\nresize and dimension linking work.\n\nEnjoy the app!",
-                TutorialOverlay.PopupPosition.ABOVE);
-
-        tutorial.showTutorial();
-    }
-
-    private void showProcessTutorial() {
-        // Pause autoplay while tutorial is active
-        processPage.stop();
-
-        tutorial = new TutorialOverlay(getRootPane());
-        tutorial.setOnDone(() -> {
-            tutorial = null;
-            // Resume autoplay after tutorial finishes
-            processPage.resumeAutoPlay();
-        });
-
-        tutorial.addSpot(processPage.getHeaderTitle(),
-                "Process Page",
-                "This is where the multiplication\nhappens step by step!",
-                TutorialOverlay.PopupPosition.BELOW);
-
-        tutorial.addSpot(processPage.getGridA(),
-                "Matrix A",
-                "Watch as each row is multiplied\nwith columns of Matrix B.",
-                TutorialOverlay.PopupPosition.ABOVE);
-
-        tutorial.addSpot(processPage.getGridB(),
-                "Matrix B",
-                "Each step highlights the cell\nbeing multiplied from Matrix B.",
-                TutorialOverlay.PopupPosition.ABOVE);
-
-        tutorial.addSpot(processPage.getCardViz(),
-                "Visualization",
-                "The equation and running sum\nare shown here for each step.",
-                TutorialOverlay.PopupPosition.ABOVE);
-
-        tutorial.addSpot(processPage.getControls(),
-                "Playback Controls",
-                "Use Previous/Next to step manually,\nor Play/Pause to auto-advance.",
                 TutorialOverlay.PopupPosition.ABOVE);
 
         tutorial.showTutorial();

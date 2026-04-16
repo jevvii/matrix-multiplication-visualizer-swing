@@ -7,20 +7,17 @@ import java.util.prefs.Preferences;
 /**
  * Spotlight-style tutorial overlay.  Dims the entire window except
  * a rounded cutout around the current feature.  Tooltip bubble with
- * Next / Back / Skip controls.  First-visit flag persisted via
- * {@link Preferences}.  Tooltip auto-positions ABOVE the spotlight
- * by default so bottom-of-page elements aren't obscured.
+ * Next / Back / Skip controls.
  */
 public class TutorialOverlay extends JPanel {
 
     private static final String PREF_KEY = "tutorialDone";
     private static final Preferences PREFS = Preferences.userNodeForPackage(TutorialOverlay.class);
 
-    public static boolean hasVisited() { return PREFS.getBoolean(PREF_KEY, false); }
-    public static void markVisited()  { PREFS.putBoolean(PREF_KEY, true); }
-    public static void resetVisited()  { PREFS.putBoolean(PREF_KEY, false); }
+    public static boolean hasVisited()    { return PREFS.getBoolean(PREF_KEY, false); }
+    public static void markVisited()      { PREFS.putBoolean(PREF_KEY, true); }
+    public static void resetVisited()     { PREFS.putBoolean(PREF_KEY, false); }
 
-    // ── step model ──
     static class Spot {
         final String title, body;
         final Rectangle target;
@@ -30,7 +27,6 @@ public class TutorialOverlay extends JPanel {
 
     enum PopupPosition { ABOVE, BELOW, LEFT, RIGHT }
 
-    // ── instance ──
     private final JRootPane rootPane;
     private final java.util.List<Spot> spots = new java.util.ArrayList<>();
     private int current = 0;
@@ -54,9 +50,9 @@ public class TutorialOverlay extends JPanel {
         });
     }
 
-    public void setOnDone(Runnable r) { this.onDone = r; }
-
-    public void clearSpots() { spots.clear(); current = 0; }
+    public void setOnDone(Runnable r)      { this.onDone = r; }
+    public void clearSpots()               { spots.clear(); current = 0; }
+    public boolean isShowing()              { return getParent() != null; }
 
     public void addSpot(Component c, String title, String body) {
         addSpot(c, title, body, PopupPosition.ABOVE);
@@ -70,7 +66,6 @@ public class TutorialOverlay extends JPanel {
         spots.add(new Spot(title, body, r, pos));
     }
 
-    // ── show / dismiss ──
     public void showTutorial() {
         if (spots.isEmpty()) return;
         current = 0;
@@ -88,12 +83,22 @@ public class TutorialOverlay extends JPanel {
         startFadeOut();
     }
 
+    /** Force immediate removal without animation (for page transitions). */
+    public void forceRemove() {
+        stopAnim();
+        alpha = 0f;
+        Container p = getParent();
+        if (p != null) {
+            p.remove(this);
+            p.revalidate();
+            p.repaint();
+        }
+    }
+
     private void next() {
         if (current < spots.size() - 1) {
             current++; backBtnRect = nextBtnRect = skipBtnRect = null; applyStep(); repaint();
-        } else {
-            dismiss();
-        }
+        } else dismiss();
     }
 
     private void prev() {
@@ -127,7 +132,12 @@ public class TutorialOverlay extends JPanel {
     private void stopAnim() { if (animTimer!=null) { animTimer.cancel(); animTimer=null; } }
 
     private void removeFromLayeredPane() {
-        Container p = getParent(); if (p!=null) p.remove(this);
+        Container p = getParent();
+        if (p != null) {
+            p.remove(this);
+            p.revalidate();
+            p.repaint();
+        }
         markVisited();
         if (onDone != null) onDone.run();
     }
@@ -173,28 +183,42 @@ public class TutorialOverlay extends JPanel {
         int bubbleH = titleH + bodyH + stepH + btnH + pad*2 + 8;
         int arrowSize = 14;
 
-        // Default position: ABOVE the spotlight
-        int bx = spotRect.x + spotRect.width/2 - bubbleW/2;
-        int by = spotRect.y - bubbleH - arrowSize;
-
-        // If tooltip requested BELOW, flip
-        if (tipPos == PopupPosition.BELOW) {
-            by = spotRect.y + spotRect.height + arrowSize;
-        } else if (tipPos == PopupPosition.LEFT) {
-            bx = spotRect.x - bubbleW - arrowSize;
-            by = spotRect.y + spotRect.height/2 - bubbleH/2;
-        } else if (tipPos == PopupPosition.RIGHT) {
-            bx = spotRect.x + spotRect.width + arrowSize;
-            by = spotRect.y + spotRect.height/2 - bubbleH/2;
+        int bx, by;
+        switch (tipPos) {
+            case ABOVE:
+                bx = spotRect.x + spotRect.width/2 - bubbleW/2;
+                by = spotRect.y - bubbleH - arrowSize;
+                break;
+            case BELOW:
+                bx = spotRect.x + spotRect.width/2 - bubbleW/2;
+                by = spotRect.y + spotRect.height + arrowSize;
+                break;
+            case LEFT:
+                bx = spotRect.x - bubbleW - arrowSize;
+                by = spotRect.y + spotRect.height/2 - bubbleH/2;
+                break;
+            case RIGHT:
+                bx = spotRect.x + spotRect.width + arrowSize;
+                by = spotRect.y + spotRect.height/2 - bubbleH/2;
+                break;
+            default:
+                bx = spotRect.x; by = spotRect.y - bubbleH - arrowSize;
         }
 
-        // Clamp
+        // Smart fallback: if ABOVE goes off-screen top, flip to BELOW
+        if (tipPos == PopupPosition.ABOVE && by < 4) {
+            by = spotRect.y + spotRect.height + arrowSize;
+        }
+        // If BELOW goes off-screen bottom, flip to ABOVE
+        if (tipPos == PopupPosition.BELOW && by + bubbleH > panelH - 4) {
+            by = spotRect.y - bubbleH - arrowSize;
+        }
+
         bx = Math.max(8, Math.min(panelW - bubbleW - 8, bx));
         by = Math.max(8, Math.min(panelH - bubbleH - 8, by));
 
         int a = (int)(255*alpha);
 
-        // Bubble bg
         g2.setColor(new Color(0x1E, 0x1E, 0x3A, a));
         g2.fillRoundRect(bx, by, bubbleW, bubbleH, 14, 14);
         g2.setPaint(new GradientPaint(bx, by, new Color(0x42,0x85,0xF4,a), bx+bubbleW, by+bubbleH, new Color(0x9B,0x72,0xCB,a)));
