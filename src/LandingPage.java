@@ -1,0 +1,148 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.*;
+
+/**
+ * Landing / Setup page — dark gradient background with Gemini-style
+ * vibrant accents. Two editable matrices with drag-pill resize,
+ * a gradient "×" badge, and a gradient "Calculate" CTA.
+ */
+public class LandingPage extends JPanel {
+
+    private final MatrixContext ctx;
+    private final Runnable onNavigateToProcess;
+    private MatrixGridPanel gridA;
+    private MatrixGridPanel gridB;
+
+    public LandingPage(MatrixContext ctx, Runnable onNavigateToProcess) {
+        this.ctx = ctx;
+        this.onNavigateToProcess = onNavigateToProcess;
+        setLayout(new BorderLayout());
+        setOpaque(false);
+    }
+
+    @Override protected void paintComponent(Graphics g) {
+        Theme.paintVGradient(g, 0, 0, getWidth(), getHeight(),
+                Theme.BG_START, Theme.BG_END);
+        super.paintComponent(g);
+    }
+
+    public void refresh() {
+        buildUI();
+    }
+
+    private void buildUI() {
+        removeAll();
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+
+        // Title
+        JLabel title = new JLabel("Matrix Multiplication Visualizer");
+        title.setFont(Theme.FONT_TITLE);
+        title.setForeground(Theme.TEXT);
+        title.setAlignmentX(CENTER_ALIGNMENT);
+        title.setBorder(BorderFactory.createEmptyBorder(40, 0, 0, 0));
+        add(title);
+
+        add(Box.createVerticalStrut(48));
+
+        // Matrix B (top)
+        gridB = new MatrixGridPanel()
+                .title("Matrix B")
+                .matrix(ctx.getMatrixB())
+                .onChange(m -> ctx.setMatrixB(m))
+                .onResize((rows, cols) -> handleBResize(rows, cols))
+                .highlightColor(Theme.CELL_HL_B_BG)
+                .highlightBorderColor(Theme.CELL_HL_B_BORDER);
+        gridB.setAlignmentX(CENTER_ALIGNMENT);
+        gridB.rebuild();
+        add(gridB);
+
+        add(Box.createVerticalStrut(32));
+
+        // Multiplication sign — gradient circle
+        JPanel mulWrap = new JPanel();
+        mulWrap.setOpaque(false);
+        mulWrap.setAlignmentX(CENTER_ALIGNMENT);
+        mulWrap.add(Theme.operatorCircle("\u00D7", Theme.GRAD_BLUE, Theme.GRAD_PURPLE));
+        add(mulWrap);
+
+        add(Box.createVerticalStrut(32));
+
+        // Matrix A (bottom)
+        gridA = new MatrixGridPanel()
+                .title("Matrix A")
+                .matrix(ctx.getMatrixA())
+                .onChange(m -> ctx.setMatrixA(m))
+                .onResize((rows, cols) -> handleAResize(rows, cols))
+                .highlightColor(Theme.CELL_HL_A_BG)
+                .highlightBorderColor(Theme.CELL_HL_A_BORDER);
+        gridA.setAlignmentX(CENTER_ALIGNMENT);
+        gridA.rebuild();
+        add(gridA);
+
+        add(Box.createVerticalStrut(40));
+
+        // Calculate button — gradient CTA
+        JButton calcBtn = Theme.primaryButton("Calculate Multiplication");
+        calcBtn.setAlignmentX(CENTER_ALIGNMENT);
+        calcBtn.addActionListener(e -> onNavigateToProcess.run());
+        add(calcBtn);
+
+        add(Box.createVerticalStrut(24));
+
+        // Help text
+        JLabel help = new JLabel("<html><div style='text-align:center;width:400px;color:#a0b0d0;'>"
+                + "Drag the translucent pills on the edges of each matrix to resize them. "
+                + "Matrix dimensions will auto-adjust to ensure valid multiplication."
+                + "</div></html>");
+        help.setFont(Theme.FONT_SMALL);
+        help.setAlignmentX(CENTER_ALIGNMENT);
+        add(help);
+
+        add(Box.createVerticalGlue());
+
+        revalidate();
+        repaint();
+    }
+
+    private void handleAResize(int rows, int cols) {
+        int[][] oldA = ctx.getMatrixA();
+        int[][] newA = MatrixContext.createMatrix(rows, cols, 0);
+        for (int i = 0; i < Math.min(rows, oldA.length); i++)
+            for (int j = 0; j < Math.min(cols, oldA[0].length); j++)
+                newA[i][j] = oldA[i][j];
+        ctx.setMatrixA(newA);
+
+        if (cols != oldA[0].length) {
+            int[][] oldB = ctx.getMatrixB();
+            int bCols = oldB[0].length;
+            int[][] newB = MatrixContext.createMatrix(cols, bCols, 0);
+            for (int i = 0; i < Math.min(cols, oldB.length); i++)
+                for (int j = 0; j < Math.min(bCols, oldB[0].length); j++)
+                    newB[i][j] = oldB[i][j];
+            ctx.setMatrixB(newB);
+        }
+        refresh();
+    }
+
+    private void handleBResize(int rows, int cols) {
+        int[][] oldB = ctx.getMatrixB();
+        int[][] newB = MatrixContext.createMatrix(rows, cols, 0);
+        for (int i = 0; i < Math.min(rows, oldB.length); i++)
+            for (int j = 0; j < Math.min(cols, oldB[0].length); j++)
+                newB[i][j] = oldB[i][j];
+        ctx.setMatrixB(newB);
+
+        if (rows != oldB.length) {
+            int[][] oldA = ctx.getMatrixA();
+            int aRows = oldA.length;
+            int[][] newA = MatrixContext.createMatrix(aRows, rows, 0);
+            for (int i = 0; i < Math.min(aRows, oldA.length); i++)
+                for (int j = 0; j < Math.min(rows, oldA[0].length); j++)
+                    newA[i][j] = oldA[i][j];
+            ctx.setMatrixA(newA);
+        }
+        refresh();
+    }
+}
