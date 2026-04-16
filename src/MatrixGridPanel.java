@@ -3,7 +3,6 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.Set;
 import java.util.HashSet;
-import java.util.Collections;
 
 /**
  * Editable, highlightable matrix grid with rounded cells and
@@ -24,6 +23,11 @@ public class MatrixGridPanel extends JPanel {
 
     private Theme.RoundCellField[][] fields;
     private JPanel gridPanel;
+    private JPanel colHandle;
+    private JPanel rowHandle;
+
+    // cached dimensions for centering
+    private int gridPixW, gridPixH, handleW, handleH;
 
     private boolean draggingRow = false;
     private boolean draggingCol = false;
@@ -89,26 +93,35 @@ public class MatrixGridPanel extends JPanel {
         }
 
         // Compute exact pixel sizes for the grid
-        int gridPixW = cols * Theme.CELL_SIZE + (cols - 1) * Theme.GAP;
-        int gridPixH = rows * Theme.CELL_SIZE + (rows - 1) * Theme.GAP;
-        int handleW = canResize ? 14 : 0;
-        int handleH = canResize ? 16 : 0;
-        int totalW = gridPixW + handleW;
-        int totalH = gridPixH + handleH;
+        gridPixW = cols * Theme.CELL_SIZE + (cols - 1) * Theme.GAP;
+        gridPixH = rows * Theme.CELL_SIZE + (rows - 1) * Theme.GAP;
+        handleW = canResize ? 14 : 0;
+        handleH = canResize ? 16 : 0;
 
-        // Use null layout so every piece sits exactly where we put it
-        JPanel centre = new JPanel(null);
+        colHandle = null;
+        rowHandle = null;
+
+        // Centre panel uses null layout for precise handle placement,
+        // but repositions children to stay centred when it resizes.
+        JPanel centre = new JPanel(null) {
+            @Override public void doLayout() {
+                super.doLayout();
+                int cw = getWidth(), ch = getHeight();
+                int tw = gridPixW + handleW, th = gridPixH + handleH;
+                int ox = Math.max(0, (cw - tw) / 2);
+                int oy = Math.max(0, (ch - th) / 2);
+                if (gridPanel != null)  gridPanel.setBounds(ox, oy, gridPixW, gridPixH);
+                if (colHandle != null)  colHandle.setBounds(ox + gridPixW, oy, handleW, gridPixH);
+                if (rowHandle != null)  rowHandle.setBounds(ox, oy + gridPixH, gridPixW, handleH);
+            }
+        };
         centre.setOpaque(false);
-        centre.setPreferredSize(new Dimension(totalW, totalH));
-        centre.setMinimumSize(new Dimension(totalW, totalH));
-        centre.setMaximumSize(new Dimension(totalW, totalH));
 
-        gridPanel.setBounds(0, 0, gridPixW, gridPixH);
         centre.add(gridPanel);
 
         if (canResize && onResize != null) {
             // Column handle — flush right of grid
-            JPanel colHandle = new JPanel() {
+            colHandle = new JPanel() {
                 @Override protected void paintComponent(Graphics g) {
                     super.paintComponent(g);
                     Graphics2D g2 = (Graphics2D) g.create();
@@ -122,7 +135,6 @@ public class MatrixGridPanel extends JPanel {
                 }
             };
             colHandle.setOpaque(false);
-            colHandle.setBounds(gridPixW, 0, handleW, gridPixH);
             colHandle.setCursor(Cursor.getPredefinedCursor(Cursor.E_RESIZE_CURSOR));
             colHandle.addMouseListener(new MouseAdapter() {
                 @Override public void mousePressed(MouseEvent e) {
@@ -144,7 +156,7 @@ public class MatrixGridPanel extends JPanel {
             centre.add(colHandle);
 
             // Row handle — flush below grid, same width as grid
-            JPanel rowHandle = new JPanel() {
+            rowHandle = new JPanel() {
                 @Override protected void paintComponent(Graphics g) {
                     super.paintComponent(g);
                     Graphics2D g2 = (Graphics2D) g.create();
@@ -158,7 +170,6 @@ public class MatrixGridPanel extends JPanel {
                 }
             };
             rowHandle.setOpaque(false);
-            rowHandle.setBounds(0, gridPixH, gridPixW, handleH);
             rowHandle.setCursor(Cursor.getPredefinedCursor(Cursor.S_RESIZE_CURSOR));
             rowHandle.addMouseListener(new MouseAdapter() {
                 @Override public void mousePressed(MouseEvent e) {
@@ -186,6 +197,8 @@ public class MatrixGridPanel extends JPanel {
         revalidate();
         repaint();
     }
+
+
 
     private void commitCell(int r, int c) {
         if (!isEditable) return;
