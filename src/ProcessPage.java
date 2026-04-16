@@ -39,6 +39,8 @@ public class ProcessPage extends JPanel {
     private JPanel resultGrid;
     private Theme.RoundCellLabel[][] resultCells;
     private JButton prevBtn, nextBtn, playPauseBtn;
+    private JPanel cardA, cardB, cardViz, controls;
+    private JLabel headerTitle;
 
     public ProcessPage(MatrixContext ctx, Runnable onBackToSetup, Runnable onNavigateToResult) {
         this.ctx = ctx;
@@ -52,7 +54,7 @@ public class ProcessPage extends JPanel {
         super.paintComponent(g);
     }
 
-    public void start() {
+    public void start(boolean autoPlay) {
         generateSteps();
         currentStepIndex = 0;
         int aRows = ctx.getMatrixA().length;
@@ -62,14 +64,22 @@ public class ProcessPage extends JPanel {
 
         buildUI();
         applyCurrentStep();
-        isAutoPlaying = true;
-        startAutoPlay();
+        isAutoPlaying = autoPlay;
+        if (autoPlay) startAutoPlay();
         updatePlayBtn();
     }
 
     public void stop() {
         isAutoPlaying = false;
         stopAutoPlay();
+    }
+
+    public void resumeAutoPlay() {
+        if (!isAutoPlaying) {
+            isAutoPlaying = true;
+            startAutoPlay();
+            updatePlayBtn();
+        }
     }
 
     // ---- step generation ----
@@ -119,7 +129,7 @@ public class ProcessPage extends JPanel {
             }
         });
         header.add(backIcon);
-        JLabel headerTitle = new JLabel("Matrix Multiplication Process");
+        headerTitle = new JLabel("Matrix Multiplication Process");
         headerTitle.setFont(Theme.FONT_HEADING);
         headerTitle.setForeground(new Color(0x1B, 0x2A, 0x4A));
         header.add(headerTitle);
@@ -137,7 +147,7 @@ public class ProcessPage extends JPanel {
         topRow.setBorder(BorderFactory.createEmptyBorder(16, 16, 0, 16));
 
         // Matrix A card
-        JPanel cardA = surfaceCardWithTitle("Matrix A");
+        cardA = surfaceCardWithTitle("Matrix A");
         gridA = new MatrixGridPanel()
                 .matrix(ctx.getMatrixA())
                 .canResize(false).showTitle(false).isEditable(false)
@@ -148,7 +158,7 @@ public class ProcessPage extends JPanel {
         topRow.add(cardA);
 
         // Matrix B card
-        JPanel cardB = surfaceCardWithTitle("Matrix B");
+        cardB = surfaceCardWithTitle("Matrix B");
         gridB = new MatrixGridPanel()
                 .matrix(ctx.getMatrixB())
                 .canResize(false).showTitle(false).isEditable(false)
@@ -159,7 +169,7 @@ public class ProcessPage extends JPanel {
         topRow.add(cardB);
 
         // Visualization card
-        JPanel cardViz = surfaceCardWithTitle("Visualization");
+        cardViz = surfaceCardWithTitle("Visualization");
         cardViz.setLayout(new BoxLayout(cardViz, BoxLayout.Y_AXIS));
 
         // position
@@ -263,7 +273,7 @@ public class ProcessPage extends JPanel {
         add(scroll, BorderLayout.CENTER);
 
         // Bottom controls — dark surface bar
-        JPanel controls = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 12)) {
+        controls = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 12)) {
             @Override protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
@@ -453,4 +463,11 @@ public class ProcessPage extends JPanel {
         l.setOpaque(false);
         return l;
     }
+
+    // ── Component accessors for tutorial ──
+    public JLabel getHeaderTitle() { return headerTitle; }
+    public MatrixGridPanel getGridA() { return gridA; }
+    public MatrixGridPanel getGridB() { return gridB; }
+    public JPanel getCardViz() { return cardViz; }
+    public JPanel getControls() { return controls; }
 }

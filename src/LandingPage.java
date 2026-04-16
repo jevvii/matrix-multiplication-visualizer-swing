@@ -134,6 +134,9 @@ public class LandingPage extends JPanel {
         });
         add(scroll, BorderLayout.CENTER);
 
+        // Prevent the first matrix cell from grabbing initial focus
+        SwingUtilities.invokeLater(() -> calcBtn.requestFocusInWindow());
+
         revalidate();
         repaint();
     }
