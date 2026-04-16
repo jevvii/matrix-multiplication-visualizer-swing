@@ -62,13 +62,15 @@ public class MatrixMultiplicationApp extends JFrame {
         hintBtn.setFocusPainted(false);
         hintBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         hintBtn.setToolTipText("Show tutorial guide");
-        hintBtn.setBounds(0, 0, 36, 36);
+        hintBtn.setOpaque(false);
+        hintBtn.setMargin(new Insets(0, 0, 0, 0));
+        hintBtn.setBounds(0, 0, 44, 36);
         hintBtn.addActionListener(e -> onHintClicked());
 
         glass.add(hintBtn);
         glass.addComponentListener(new ComponentAdapter() {
             @Override public void componentResized(ComponentEvent e) {
-                hintBtn.setBounds(glass.getWidth() - 48, 10, 36, 36);
+                hintBtn.setBounds(glass.getWidth() - 56, 10, 44, 36);
             }
         });
 
