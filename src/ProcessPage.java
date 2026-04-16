@@ -120,7 +120,7 @@ public class ProcessPage extends JPanel {
         header.add(backIcon);
         JLabel headerTitle = new JLabel("Matrix Multiplication Process");
         headerTitle.setFont(Theme.FONT_HEADING);
-        headerTitle.setForeground(Theme.TEXT);
+        headerTitle.setForeground(new Color(0xCC, 0xD6, 0xFF));
         header.add(headerTitle);
         add(header, BorderLayout.NORTH);
 

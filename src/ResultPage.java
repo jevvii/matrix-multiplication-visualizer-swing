@@ -64,7 +64,7 @@ public class ResultPage extends JPanel {
         // Title
         JLabel title = new JLabel("Calculation Complete!");
         title.setFont(Theme.FONT_TITLE);
-        title.setForeground(Theme.TEXT);
+        title.setForeground(Theme.GRAD_CYAN);
         title.setAlignmentX(CENTER_ALIGNMENT);
         content.add(title);
 
