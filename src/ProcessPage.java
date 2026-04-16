@@ -13,7 +13,7 @@ public class ProcessPage extends JPanel {
 
     // --- step model ---
     static class Step {
-        int resultRow, resultCol, matrixARow, matrixBCol, cellIndex;
+        int resultRow, resultCol, matrixARow, matrixACol, matrixBRow, matrixBCol, cellIndex;
         int matrixAValue, matrixBValue, product, runningSum;
         boolean isComplete;
     }
@@ -84,7 +84,8 @@ public class ProcessPage extends JPanel {
                 for (int k = 0; k < aCols; k++) {
                     Step s = new Step();
                     s.resultRow = i; s.resultCol = j;
-                    s.matrixARow = i; s.matrixBCol = j;
+                    s.matrixARow = i; s.matrixACol = k;
+                    s.matrixBRow = k; s.matrixBCol = j;
                     s.cellIndex = k;
                     s.matrixAValue = a[i][k];
                     s.matrixBValue = b[k][j];
@@ -306,9 +307,9 @@ public class ProcessPage extends JPanel {
         if (allSteps.isEmpty()) return;
         Step s = allSteps.get(currentStepIndex);
 
-        gridA.highlightedCells(Collections.singleton(new Point(s.matrixARow, s.cellIndex)));
+        gridA.highlightedCells(Collections.singleton(new Point(s.matrixARow, s.matrixACol)));
         gridA.refreshHighlights();
-        gridB.highlightedCells(Collections.singleton(new Point(s.cellIndex, s.matrixBCol)));
+        gridB.highlightedCells(Collections.singleton(new Point(s.matrixBRow, s.matrixBCol)));
         gridB.refreshHighlights();
 
         posLabel.setText("Computing Result[" + s.resultRow + "][" + s.resultCol + "]");
