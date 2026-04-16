@@ -4,7 +4,7 @@ import java.awt.event.*;
 import java.util.*;
 
 /**
- * Landing / Setup page — dark gradient background with Gemini-style
+ * Landing / Setup page — scrollable dark gradient with Gemini-style
  * vibrant accents. Two editable matrices with drag-pill resize,
  * a gradient "×" badge, and a gradient "Calculate" CTA.
  */
@@ -34,7 +34,11 @@ public class LandingPage extends JPanel {
 
     private void buildUI() {
         removeAll();
-        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+
+        // Scrollable content panel
+        JPanel content = new JPanel();
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setOpaque(false);
 
         // Title
         JLabel title = new JLabel("Matrix Multiplication Visualizer");
@@ -42,9 +46,9 @@ public class LandingPage extends JPanel {
         title.setForeground(Theme.TEXT);
         title.setAlignmentX(CENTER_ALIGNMENT);
         title.setBorder(BorderFactory.createEmptyBorder(40, 0, 0, 0));
-        add(title);
+        content.add(title);
 
-        add(Box.createVerticalStrut(48));
+        content.add(Box.createVerticalStrut(48));
 
         // Matrix B (top)
         gridB = new MatrixGridPanel()
@@ -56,18 +60,18 @@ public class LandingPage extends JPanel {
                 .highlightBorderColor(Theme.CELL_HL_B_BORDER);
         gridB.setAlignmentX(CENTER_ALIGNMENT);
         gridB.rebuild();
-        add(gridB);
+        content.add(gridB);
 
-        add(Box.createVerticalStrut(32));
+        content.add(Box.createVerticalStrut(32));
 
         // Multiplication sign — gradient circle
         JPanel mulWrap = new JPanel();
         mulWrap.setOpaque(false);
         mulWrap.setAlignmentX(CENTER_ALIGNMENT);
         mulWrap.add(Theme.operatorCircle("\u00D7", Theme.GRAD_BLUE, Theme.GRAD_PURPLE));
-        add(mulWrap);
+        content.add(mulWrap);
 
-        add(Box.createVerticalStrut(32));
+        content.add(Box.createVerticalStrut(32));
 
         // Matrix A (bottom)
         gridA = new MatrixGridPanel()
@@ -79,17 +83,17 @@ public class LandingPage extends JPanel {
                 .highlightBorderColor(Theme.CELL_HL_A_BORDER);
         gridA.setAlignmentX(CENTER_ALIGNMENT);
         gridA.rebuild();
-        add(gridA);
+        content.add(gridA);
 
-        add(Box.createVerticalStrut(40));
+        content.add(Box.createVerticalStrut(40));
 
         // Calculate button — gradient CTA
         JButton calcBtn = Theme.primaryButton("Calculate Multiplication");
         calcBtn.setAlignmentX(CENTER_ALIGNMENT);
         calcBtn.addActionListener(e -> onNavigateToProcess.run());
-        add(calcBtn);
+        content.add(calcBtn);
 
-        add(Box.createVerticalStrut(24));
+        content.add(Box.createVerticalStrut(24));
 
         // Help text
         JLabel help = new JLabel("<html><div style='text-align:center;width:400px;color:#a0b0d0;'>"
@@ -98,9 +102,23 @@ public class LandingPage extends JPanel {
                 + "</div></html>");
         help.setFont(Theme.FONT_SMALL);
         help.setAlignmentX(CENTER_ALIGNMENT);
-        add(help);
+        content.add(help);
 
-        add(Box.createVerticalGlue());
+        content.add(Box.createVerticalStrut(24));
+
+        // Wrap in scroll pane
+        JScrollPane scroll = new JScrollPane(content);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.setBorder(null);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        scroll.getVerticalScrollBar().setUI(new javax.swing.plaf.basic.BasicScrollBarUI() {
+            @Override protected void configureScrollBarColors() {
+                this.thumbColor = Theme.SURFACE_BORDER;
+                this.trackColor = Theme.BG_START;
+            }
+        });
+        add(scroll, BorderLayout.CENTER);
 
         revalidate();
         repaint();

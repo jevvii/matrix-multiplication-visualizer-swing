@@ -116,6 +116,9 @@ public class MatrixGridPanel extends JPanel {
             }
         };
         centre.setOpaque(false);
+        int totalW = gridPixW + handleW, totalH = gridPixH + handleH;
+        centre.setPreferredSize(new Dimension(totalW, totalH));
+        centre.setMinimumSize(new Dimension(totalW, totalH));
 
         centre.add(gridPanel);
 

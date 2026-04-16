@@ -1,11 +1,10 @@
 import javax.swing.*;
 import java.awt.*;
-import java.awt.geom.RoundRectangle2D;
 import java.util.Timer;
 import java.util.TimerTask;
 
 /**
- * Result page — dark gradient background, gradient checkmark,
+ * Result page — scrollable dark gradient, gradient checkmark,
  * vibrant result matrix, and gradient CTA.
  */
 public class ResultPage extends JPanel {
@@ -30,7 +29,11 @@ public class ResultPage extends JPanel {
 
     private void buildUI() {
         removeAll();
-        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+
+        // Scrollable content panel
+        JPanel content = new JPanel();
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setOpaque(false);
 
         // Success icon — gradient circle
         JPanel iconWrap = new JPanel();
@@ -47,31 +50,33 @@ public class ResultPage extends JPanel {
         };
         iconCircle.setOpaque(false);
         iconCircle.setPreferredSize(new Dimension(96, 96));
+        iconCircle.setMinimumSize(new Dimension(96, 96));
+        iconCircle.setMaximumSize(new Dimension(96, 96));
         JLabel check = new JLabel("\u2713");
         check.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 52));
         check.setForeground(Theme.TEXT);
         iconCircle.add(check);
         iconWrap.add(iconCircle);
-        add(iconWrap);
+        content.add(iconWrap);
 
-        add(Box.createVerticalStrut(24));
+        content.add(Box.createVerticalStrut(24));
 
         // Title
         JLabel title = new JLabel("Calculation Complete!");
         title.setFont(Theme.FONT_TITLE);
         title.setForeground(Theme.TEXT);
         title.setAlignmentX(CENTER_ALIGNMENT);
-        add(title);
+        content.add(title);
 
         JLabel subtitle = new JLabel("Here's the result of your matrix multiplication");
         subtitle.setFont(Theme.FONT_SUBTITLE);
         subtitle.setForeground(Theme.TEXT_SECONDARY);
         subtitle.setAlignmentX(CENTER_ALIGNMENT);
-        add(subtitle);
+        content.add(subtitle);
 
-        add(Box.createVerticalStrut(48));
+        content.add(Box.createVerticalStrut(48));
 
-        // Matrices row: A × B = Result
+        // Matrices row: A x B = Result
         int[][] a = ctx.getMatrixA();
         int[][] b = ctx.getMatrixB();
         int[][] result = multiply(a, b);
@@ -95,17 +100,17 @@ public class ResultPage extends JPanel {
 
         row.add(resultCard("Result", result));
 
-        add(row);
+        content.add(row);
 
-        add(Box.createVerticalStrut(48));
+        content.add(Box.createVerticalStrut(48));
 
         // Back to Menu
         JButton backBtn = Theme.primaryButton("\u2302 Back to Menu");
         backBtn.setAlignmentX(CENTER_ALIGNMENT);
         backBtn.addActionListener(e -> onBackToMenu.run());
-        add(backBtn);
+        content.add(backBtn);
 
-        add(Box.createVerticalStrut(12));
+        content.add(Box.createVerticalStrut(12));
 
         // Dimensions text
         JLabel dims = new JLabel(String.format(
@@ -115,7 +120,24 @@ public class ResultPage extends JPanel {
         dims.setFont(Theme.FONT_SMALL);
         dims.setForeground(Theme.TEXT_MUTED);
         dims.setAlignmentX(CENTER_ALIGNMENT);
-        add(dims);
+        content.add(dims);
+
+        content.add(Box.createVerticalStrut(24));
+
+        // Wrap in scroll pane
+        JScrollPane scroll = new JScrollPane(content);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.setBorder(null);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        scroll.getVerticalScrollBar().setUI(new javax.swing.plaf.basic.BasicScrollBarUI() {
+            @Override protected void configureScrollBarColors() {
+                this.thumbColor = Theme.SURFACE_BORDER;
+                this.trackColor = Theme.BG_START;
+            }
+        });
+        setLayout(new BorderLayout());
+        add(scroll, BorderLayout.CENTER);
 
         revalidate();
         repaint();
