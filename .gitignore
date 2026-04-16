@@ -1,0 +1,21 @@
+# Build output
+out/
+*.class
+
+# Build artifacts (rebuild with: jar cfm ...)
+*.jar
+*.zip
+
+# Python / graphify local
+.venv/
+__pycache__/
+graphify-out/.graphify_python
+graphify-out/cache/
+graphify-out/cost.json
+
+# graphify temp working files
+.graphify_*
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -4,14 +4,16 @@ import java.util.concurrent.*;
 /**
  * Lightweight sound-effect helper — generates simple synthesised tones
  * so the app needs zero external audio files.  All sounds play on a
- * daemon pool so they never block the Swing EDT.
+ * single daemon thread so they never block the Swing EDT and never
+ * conflict with the system audio mixer (important on Windows).
  */
 final class SoundEffects {
 
     private SoundEffects() {}   // utility class
 
+    // Single-thread executor ensures tones never overlap on the audio line
     private static final ExecutorService POOL =
-            Executors.newCachedThreadPool(r -> {
+            Executors.newSingleThreadExecutor(r -> {
                 Thread t = new Thread(r, "sound-fx");
                 t.setDaemon(true);
                 return t;
@@ -53,7 +55,8 @@ final class SoundEffects {
 
     private static void playTone(int freqHz, int durationMs, float volume) {
         try {
-            float sampleRate = 22050f;
+            // 44100 Hz is universally supported (Windows, macOS, Linux)
+            float sampleRate = 44100f;
             int samples = (int) (sampleRate * durationMs / 1000);
             byte[] buf = new byte[samples];
             double decay = 1.0 / samples;          // simple linear decay

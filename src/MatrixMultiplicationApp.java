@@ -67,7 +67,7 @@ public class MatrixMultiplicationApp extends JFrame {
 
         // Process hint button
         processHintBtn = createHintButton();
-        processHintBtn.setForeground(new Color(0x1B, 0x2A, 0x4A));
+        processHintBtn.setForeground(Theme.TEXT_SECONDARY);
         processHintBtn.setVisible(false);
         glass.add(processHintBtn);
 
@@ -238,7 +238,33 @@ public class MatrixMultiplicationApp extends JFrame {
     }
 
     public static void main(String[] args) {
-        try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); } catch (Exception ignored) {}
+        // ── Platform-aware L&F setup ──
+        // System L&F gives native window chrome, but we override
+        // UIManager defaults so internal components match the dark theme.
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception ignored) {}
+
+        // Override defaults for consistent dark rendering
+        // (critical on Windows L&F which defaults to light system colors)
+        Color darkBg = Theme.BG_START;
+        for (String key : new String[]{
+                "Panel.background", "ScrollPane.background",
+                "Viewport.background",
+                "TextField.background", "Label.background",
+                "Button.background", "TextArea.background"}) {
+            UIManager.put(key, darkBg);
+        }
+        UIManager.put("Panel.foreground",     Theme.TEXT);
+        UIManager.put("ScrollPane.foreground", Theme.TEXT);
+        UIManager.put("Viewport.foreground",  Theme.TEXT);
+        UIManager.put("TextField.foreground",  Theme.TEXT);
+        UIManager.put("Label.foreground",     Theme.TEXT);
+        UIManager.put("Button.foreground",    Theme.TEXT);
+        UIManager.put("TextField.caretForeground", Theme.GRAD_BLUE);
+        UIManager.put("ScrollPane.border",     BorderFactory.createEmptyBorder());
+        UIManager.put("TextField.border",      BorderFactory.createEmptyBorder());
+
         SwingUtilities.invokeLater(() -> {
             MatrixMultiplicationApp app = new MatrixMultiplicationApp();
             app.setVisible(true);
