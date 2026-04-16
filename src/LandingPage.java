@@ -50,17 +50,17 @@ public class LandingPage extends JPanel {
 
         content.add(Box.createVerticalStrut(48));
 
-        // Matrix B (top)
-        gridB = new MatrixGridPanel()
-                .title("Matrix B")
-                .matrix(ctx.getMatrixB())
-                .onChange(m -> ctx.setMatrixB(m))
-                .onResize((rows, cols) -> handleBResize(rows, cols))
-                .highlightColor(Theme.CELL_HL_B_BG)
-                .highlightBorderColor(Theme.CELL_HL_B_BORDER);
-        gridB.setAlignmentX(CENTER_ALIGNMENT);
-        gridB.rebuild();
-        content.add(gridB);
+        // Matrix A (top)
+        gridA = new MatrixGridPanel()
+                .title("Matrix A")
+                .matrix(ctx.getMatrixA())
+                .onChange(m -> ctx.setMatrixA(m))
+                .onResize((rows, cols) -> handleAResize(rows, cols))
+                .highlightColor(Theme.CELL_HL_A_BG)
+                .highlightBorderColor(Theme.CELL_HL_A_BORDER);
+        gridA.setAlignmentX(CENTER_ALIGNMENT);
+        gridA.rebuild();
+        content.add(gridA);
 
         content.add(Box.createVerticalStrut(32));
 
@@ -73,17 +73,17 @@ public class LandingPage extends JPanel {
 
         content.add(Box.createVerticalStrut(32));
 
-        // Matrix A (bottom)
-        gridA = new MatrixGridPanel()
-                .title("Matrix A")
-                .matrix(ctx.getMatrixA())
-                .onChange(m -> ctx.setMatrixA(m))
-                .onResize((rows, cols) -> handleAResize(rows, cols))
-                .highlightColor(Theme.CELL_HL_A_BG)
-                .highlightBorderColor(Theme.CELL_HL_A_BORDER);
-        gridA.setAlignmentX(CENTER_ALIGNMENT);
-        gridA.rebuild();
-        content.add(gridA);
+        // Matrix B (bottom)
+        gridB = new MatrixGridPanel()
+                .title("Matrix B")
+                .matrix(ctx.getMatrixB())
+                .onChange(m -> ctx.setMatrixB(m))
+                .onResize((rows, cols) -> handleBResize(rows, cols))
+                .highlightColor(Theme.CELL_HL_B_BG)
+                .highlightBorderColor(Theme.CELL_HL_B_BORDER);
+        gridB.setAlignmentX(CENTER_ALIGNMENT);
+        gridB.rebuild();
+        content.add(gridB);
 
         content.add(Box.createVerticalStrut(40));
 
