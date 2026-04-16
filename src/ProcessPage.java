@@ -290,22 +290,24 @@ public class ProcessPage extends JPanel {
         controls.setOpaque(false);
 
         JButton backBtn = Theme.outlineButton("\u2190 Back to Setup");
-        backBtn.addActionListener(e -> { stop(); onBackToSetup.run(); });
+        backBtn.addActionListener(e -> { SoundEffects.click(); stop(); onBackToSetup.run(); });
         controls.add(backBtn);
 
         prevBtn = Theme.outlineButton("\u25C1 Previous Step");
         prevBtn.addActionListener(e -> {
+            SoundEffects.click();
             stopAutoPlay(); isAutoPlaying = false; updatePlayBtn();
             if (currentStepIndex > 0) { currentStepIndex--; applyCurrentStep(); }
         });
         controls.add(prevBtn);
 
         playPauseBtn = Theme.controlButton("\u25B6 Play");
-        playPauseBtn.addActionListener(e -> togglePlay());
+        playPauseBtn.addActionListener(e -> { SoundEffects.click(); togglePlay(); });
         controls.add(playPauseBtn);
 
         nextBtn = Theme.controlButton("Next Step \u25B7");
         nextBtn.addActionListener(e -> {
+            SoundEffects.click();
             stopAutoPlay(); isAutoPlaying = false; updatePlayBtn(); advanceStep();
         });
         controls.add(nextBtn);
@@ -316,6 +318,7 @@ public class ProcessPage extends JPanel {
     // ---- apply current step ----
     private void applyCurrentStep() {
         if (allSteps.isEmpty()) return;
+        SoundEffects.tick();
         Step s = allSteps.get(currentStepIndex);
 
         gridA.highlightedCells(Collections.singleton(new Point(s.matrixARow, s.matrixACol)));
@@ -340,6 +343,7 @@ public class ProcessPage extends JPanel {
 
         if (s.isComplete) {
             resultMatrix[s.resultRow][s.resultCol] = s.runningSum;
+            SoundEffects.cellComplete();
         }
         refreshResultGrid(s);
     }
@@ -396,6 +400,7 @@ public class ProcessPage extends JPanel {
             isAutoPlaying = false;
             stopAutoPlay();
             updatePlayBtn();
+            SoundEffects.allDone();
             Timer t = new Timer("navDelay", true);
             t.schedule(new TimerTask() {
                 @Override public void run() {
