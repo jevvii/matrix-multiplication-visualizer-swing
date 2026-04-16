@@ -67,6 +67,7 @@ public class MatrixMultiplicationApp extends JFrame {
 
         // Process hint button
         processHintBtn = createHintButton();
+        processHintBtn.setForeground(new Color(0x1B, 0x2A, 0x4A));
         processHintBtn.setVisible(false);
         glass.add(processHintBtn);
 
