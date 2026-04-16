@@ -64,6 +64,7 @@ public class ProcessPage extends JPanel {
         applyCurrentStep();
         isAutoPlaying = true;
         startAutoPlay();
+        updatePlayBtn();
     }
 
     public void stop() {
@@ -247,7 +248,18 @@ public class ProcessPage extends JPanel {
         resultWrap.setBorder(BorderFactory.createEmptyBorder(16, 0, 0, 0));
         centre.add(resultWrap);
 
-        add(new JScrollPane(centre), BorderLayout.CENTER);
+        JScrollPane scroll = new JScrollPane(centre);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.setBorder(null);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        scroll.getVerticalScrollBar().setUI(new javax.swing.plaf.basic.BasicScrollBarUI() {
+            @Override protected void configureScrollBarColors() {
+                this.thumbColor = Theme.SURFACE_BORDER;
+                this.trackColor = Theme.BG_START;
+            }
+        });
+        add(scroll, BorderLayout.CENTER);
 
         // Bottom controls — dark surface bar
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 12)) {
