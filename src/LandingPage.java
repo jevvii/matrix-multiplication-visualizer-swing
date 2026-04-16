@@ -96,7 +96,7 @@ public class LandingPage extends JPanel {
         content.add(Box.createVerticalStrut(24));
 
         // Help text
-        JLabel help = new JLabel("<html><div style='text-align:center;width:400px;color:#a0b0d0;'>"
+        JLabel help = new JLabel("<html><div style='text-align:center;color:#a0b0d0;'>"
                 + "Drag the translucent pills on the edges of each matrix to resize them. "
                 + "Matrix dimensions will auto-adjust to ensure valid multiplication."
                 + "</div></html>");
