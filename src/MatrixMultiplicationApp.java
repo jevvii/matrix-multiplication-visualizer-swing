@@ -51,7 +51,11 @@ public class MatrixMultiplicationApp extends JFrame {
 
     // ── Hint button ──
     private void installHintButton() {
-        JPanel glass = new JPanel(null);
+        JPanel glass = new JPanel(null) {
+            @Override public boolean contains(int x, int y) {
+                return hintBtn != null && hintBtn.getBounds().contains(x, y);
+            }
+        };
         glass.setOpaque(false);
 
         hintBtn = new JButton("?");
